@@ -1,0 +1,28 @@
+function [tau,wc] = actc(qr,dqr,ddqr,qh,vh,mh,dh,cp,pg)
+% PAYLOAD-ADAPTIVE COMPUTED-TORQUE CONTROL (preserves the original CTC structure tau = M v + C + G + F)
+%  - model parameters th = th0 + m_hat*phi  (from the EKF)
+%  - v = qdd_ref + Kp e + Kd edot + Ki int(e) - d_hat
+%  - gains by pole placement (triple pole -wc), wc scheduled with identified payload inertia
+%  - actuator saturation + conditional-integration anti-windup
+persistent z
+if isempty(z), z = zeros(2,1); end
+Ts = cp(1); taumax = cp(2); wc0 = cp(5); sched = cp(12); wcmin = cp(13);
+th0 = [0.0027086104;0.00049777566;0.00071687739;0.015600143;0.0048791014;0.0018942511;0.0020336176];
+cI = (pg(1)^2 + pg(2)^2)/12; lp = pg(3); l1 = pg(4);
+phi = [cI+lp^2+l1^2; cI+lp^2; lp*l1; l1; lp; 0; 0];
+th = th0 + mh*phi;
+[M,Cqd,G,F] = dynth(qh,vh,th,9.81);
+[M0,~,~,~] = dynth(qh,vh,th0,9.81);
+M = M + cp(16)*eye(2); M0 = M0 + cp(16)*eye(2);   % reflected rotor inertia N^2*Jm
+wc = max(wcmin, wc0*(trace(M0)/trace(M))^sched);
+Kp = 3*wc^2; Ki = wc^3; Kd = 3*wc;
+e = qr - qh; ed = dqr - vh;
+v = ddqr + Kp*e + Kd*ed + Ki*z - dh;
+tc = M*v + Cqd + G + F;
+tau = min(max(tc,-taumax),taumax);
+for j = 1:2
+  if ~(abs(tc(j)) > taumax && sign(tc(j)) == sign(e(j)))
+    z(j) = z(j) + e(j)*Ts;
+  end
+end
+end

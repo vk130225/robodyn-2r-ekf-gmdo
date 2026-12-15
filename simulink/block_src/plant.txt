@@ -1,0 +1,29 @@
+function [qdd, mp] = plant(q,qd,tau,t,pl)
+% TRUE PLANT (physical parameters from CAD/.slx) with dynamically attached/detached payload.
+% pl = [w h lp  t1 dm1 tr1  t2 dm2 tr2  t3 dm3 tr3  t4 dm4 tr4  Jr]  (dm<0 = payload released)
+% Jr = N^2*Jm reflected motor-rotor inertia (gear/belt ratio N)
+m1=0.0638; lc1=0.0735; I1c=0.0001538;
+ms=0.0099; Is=5.6e-06; l1=0.15;
+m2=0.0629; lc2=0.0775; I2c=0.0001486;
+fv=[0.002;0.002];
+mp = 0;
+for k = 0:3
+  ton = pl(4+3*k); dm = pl(5+3*k); tr = pl(6+3*k);
+  if tr > 0
+    s = min(max((t-ton)/tr,0),1);
+  else
+    s = double(t >= ton);
+  end
+  mp = mp + dm*s;
+end
+mp = max(mp,0);
+Ip = mp*(pl(1)^2+pl(2)^2)/12; lp = pl(3);
+m1t = m1 + ms; mc1 = m1*lc1 + ms*l1; %#ok<NASGU>
+J1 = I1c + m1*lc1^2 + Is + ms*l1^2;
+mt2 = m2 + mp; mc2 = m2*lc2 + mp*lp;
+J2 = I2c + m2*lc2^2 + Ip + mp*lp^2;
+th = [J1+J2+mt2*l1^2; J2; mc2*l1; mc1+mt2*l1; mc2; fv(1); fv(2)];
+[M,Cqd,G,F] = dynth(q,qd,th,9.81);
+M = M + pl(16)*eye(2);
+qdd = M \ (tau - Cqd - G - F);
+end

@@ -1,0 +1,7 @@
+{
+  "precheck_status": "PASS",
+  "jam_injected_s": 1.8,
+  "interlock_tripped_s": 1.87471604347229,
+  "detection_latency_ms": 74.71604347229,
+  "max_ferr_deg": 12.037500000000001
+}

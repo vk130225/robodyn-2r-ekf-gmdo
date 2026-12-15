@@ -1,0 +1,49 @@
+function [qd,dqd,ddqd,xref] = refgen(t,rp)
+% Reference: quintic joint move (min-jerk) -> hold -> Cartesian circle via IKIN + JACOBIAN -> hold
+% rp = [qf1 qf2 T1 tc0 tc1 R laps l1 l2]
+qf = [rp(1);rp(2)]; T1 = rp(3); tc0 = rp(4); tc1 = rp(5); R = rp(6); laps = rp(7); l1 = rp(8); l2 = rp(9);
+if t < tc0
+  [s,ds,dds] = quint(t/T1);
+  if t >= T1, ds = 0; dds = 0; end
+  qd = qf*s; dqd = qf*ds/T1; ddqd = qf*dds/T1^2;
+else
+  p0 = fkin(qf,l1,l2);
+  D = tc1 - tc0;
+  [s,ds,dds] = quint((t-tc0)/D);
+  if t >= tc1, ds = 0; dds = 0; end
+  th = 2*pi*laps*s; thd = 2*pi*laps*ds/D; thdd = 2*pi*laps*dds/D^2;
+  u = p0/norm(p0); c = p0 - R*u; a0 = atan2(u(2),u(1));
+  ca = cos(a0+th); sa = sin(a0+th);
+  x   = c + R*[ca; sa];
+  xd  = R*[-sa; ca]*thd;
+  xdd = R*([-ca; -sa]*thd^2 + [-sa; ca]*thdd);
+  qd = ikin(x,l1,l2);
+  J = jac(qd,l1,l2);
+  dqd = J \ xd;
+  ddqd = J \ (xdd - jacdot(qd,dqd,l1,l2)*dqd);
+end
+xref = fkin(qd,l1,l2);
+end
+
+function [s,ds,dds] = quint(r)
+r = min(max(r,0),1);
+s = 10*r^3 - 15*r^4 + 6*r^5; ds = 30*r^2 - 60*r^3 + 30*r^4; dds = 60*r - 180*r^2 + 120*r^3;
+end
+function p = fkin(q,l1,l2)
+p = [l1*cos(q(1)) + l2*cos(q(1)+q(2)); l1*sin(q(1)) + l2*sin(q(1)+q(2))];
+end
+function q = ikin(p,l1,l2)
+c2 = (p(1)^2 + p(2)^2 - l1^2 - l2^2)/(2*l1*l2);
+c2 = min(max(c2,-1),1);
+s2 = sqrt(1-c2^2);                       % elbow branch q2 > 0
+q = [atan2(p(2),p(1)) - atan2(l2*s2, l1 + l2*c2); atan2(s2,c2)];
+end
+function J = jac(q,l1,l2)
+s1=sin(q(1)); c1=cos(q(1)); s12=sin(q(1)+q(2)); c12=cos(q(1)+q(2));
+J = [-l1*s1-l2*s12, -l2*s12; l1*c1+l2*c12, l2*c12];
+end
+function Jd = jacdot(q,qd,l1,l2)
+s1=sin(q(1)); c1=cos(q(1)); s12=sin(q(1)+q(2)); c12=cos(q(1)+q(2));
+w1 = qd(1); w12 = qd(1)+qd(2);
+Jd = [-l1*c1*w1-l2*c12*w12, -l2*c12*w12; -l1*s1*w1-l2*s12*w12, -l2*s12*w12];
+end

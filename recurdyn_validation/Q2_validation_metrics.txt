@@ -1,0 +1,9 @@
+Q2 Inverse Dynamics Validation (2R + 200 g Payload, t = 0..15.00 s)
+  q1   : max |err| = 0.000000 deg,    RMSE = 0.000000 deg
+  q2   : max |err| = 0.000000 deg,    RMSE = 0.000000 deg
+  qd1  : max |err| = 0.000120 deg/s,  RMSE = 0.000028 deg/s
+  qd2  : max |err| = 0.000177 deg/s,  RMSE = 0.000046 deg/s
+  qdd1 : max |err| = 0.359920 deg/s2, RMSE = 0.084197 deg/s2
+  qdd2 : max |err| = 0.533969 deg/s2, RMSE = 0.137285 deg/s2
+  tau1 : max |err| = 0.000014 N m,    RMSE = 0.000001 N m (peak = 0.8074 N m)
+  tau2 : max |err| = 0.000007 N m,    RMSE = 0.000000 N m (peak = 0.3504 N m)

@@ -1,0 +1,53 @@
+[
+  {
+    "trial": "HIL_N1_unloaded_pick_place",
+    "N": 1.0,
+    "mp_kg": 0.0,
+    "precheck_status": "PASS",
+    "duration_s": 2.4,
+    "samples": 51,
+    "rms_follow_err_steps": 4.018104905544682,
+    "max_follow_err_steps": 14.59276070320287,
+    "rms_follow_err_deg": 1.8081472074951062,
+    "max_follow_err_deg": 6.56674231644129,
+    "peak_tau_motor_Nm": [
+      0.2076218600231117,
+      0.054638210165240224
+    ],
+    "peak_usage_pct": 58.62009594395473
+  },
+  {
+    "trial": "HIL_N3_200g_pick_place",
+    "N": 3.0,
+    "mp_kg": 0.2,
+    "precheck_status": "PASS",
+    "duration_s": 3.85,
+    "samples": 79,
+    "rms_follow_err_steps": 7.5230996133752,
+    "max_follow_err_steps": 24.561711415411366,
+    "rms_follow_err_deg": 1.12846494200628,
+    "max_follow_err_deg": 3.6842567123117056,
+    "peak_tau_motor_Nm": [
+      0.26958630308155196,
+      0.11772507200008821
+    ],
+    "peak_usage_pct": 69.08203377442959
+  },
+  {
+    "trial": "HIL_N3_350g_pick_place",
+    "N": 3.0,
+    "mp_kg": 0.35,
+    "precheck_status": "FAIL",
+    "duration_s": 3.85,
+    "samples": 79,
+    "rms_follow_err_steps": 7.5129132993629595,
+    "max_follow_err_steps": 23.92850009863369,
+    "rms_follow_err_deg": 1.1269369949044443,
+    "max_follow_err_deg": 3.589275014795051,
+    "peak_tau_motor_Nm": [
+      0.42117862952470414,
+      0.1935109008151594
+    ],
+    "peak_usage_pct": 107.90320069092863
+  }
+]

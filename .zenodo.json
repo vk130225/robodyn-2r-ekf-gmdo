@@ -1,0 +1,11 @@
+{
+  "title": "robodyn-2r-ekf-gmdo: code and data for EKF-preconditioned momentum-observer control of a low-cost 2R manipulator",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {"name": "Viswa, K S", "affiliation": "Amrita School of Engineering, Amrita Vishwa Vidyapeetham, Bengaluru"},
+    {"name": "Reddy, Jannapureddy Anwita", "affiliation": "Amrita School of Engineering, Amrita Vishwa Vidyapeetham, Bengaluru"},
+    {"name": "V, Ravi Kumar", "affiliation": "Amrita School of Engineering, Amrita Vishwa Vidyapeetham, Bengaluru"}
+  ],
+  "keywords": ["disturbance observer", "generalized momentum observer", "extended Kalman filter", "payload estimation", "robot manipulator"]
+}

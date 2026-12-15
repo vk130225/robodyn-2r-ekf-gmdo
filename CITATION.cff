@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated paper."
+title: "robodyn-2r-ekf-gmdo: EKF-preconditioned momentum-observer control of a low-cost 2R manipulator"
+authors:
+  - given-names: "K S"
+    family-names: "Viswa"
+    affiliation: "Amrita School of Engineering, Amrita Vishwa Vidyapeetham, Bengaluru"
+  - given-names: "Jannapureddy Anwita"
+    family-names: "Reddy"
+    affiliation: "Amrita School of Engineering, Amrita Vishwa Vidyapeetham, Bengaluru"
+  - given-names: "Ravi Kumar"
+    family-names: "V"
+    affiliation: "Amrita School of Engineering, Amrita Vishwa Vidyapeetham, Bengaluru"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-15"
+keywords: [disturbance observer, momentum observer, extended Kalman filter, payload estimation, manipulator control]

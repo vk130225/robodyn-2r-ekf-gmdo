@@ -1,0 +1,59 @@
+function [qh,vh,mh,dh,nis] = ekf(qm,tau_prev,cp,pg)
+% 7-state EXTENDED KALMAN FILTER  x=[q1 q2 w1 w2 m_payload d1 d2]
+% Uses ONLY the joint-position sensor + the applied torque. A dynamically added payload is seen
+% as an innovation in position, identified as mass and fed to the adaptive CTC.
+% cp = [Ts tau_max sigma_q cpr wc qw qm qd gate fade m_max sched wc_min use_mass use_dist Jr nis_alpha]
+% pg = [w h lp l1]  (gripper/payload geometry, known)
+persistent x P init nisf
+Ts = cp(1); sig = cp(3); cpr = cp(4); qw = cp(6); qmn = cp(7); qdn = cp(8);
+gate = cp(9); fade = cp(10); mmax = cp(11); useM = cp(14); useD = cp(15);
+if isempty(init)
+  x = [qm(1); qm(2); 0; 0; 0; 0; 0];
+  P = diag([1e-6 1e-6 1e-4 1e-4 1e-4 1e-2 1e-2]);   % arm starts at rest, unloaded
+  init = 1; nisf = 2;
+end
+phi = payload_basis(pg);
+Rm = sig^2 + (2*pi/cpr)^2/12;
+Jr = cp(16);
+xp = ftrans(x,tau_prev,Ts,phi,Jr);
+Fj = eye(7);
+for i = 1:7
+  h = 1e-6; if i > 4, h = 1e-5; end
+  dx = zeros(7,1); dx(i) = h;
+  Fj(:,i) = (ftrans(x+dx,tau_prev,Ts,phi,Jr) - xp)/h;
+end
+Q = diag([0 0 qw*Ts qw*Ts useM*qmn*Ts useD*qdn*Ts useD*qdn*Ts]);
+Pp = Fj*P*Fj' + Q;
+nu = qm - xp(1:2);
+S = Pp(1:2,1:2) + Rm*eye(2);
+Si = inv(S);
+nis = nu'*Si*nu;
+nisf = (1-cp(17))*nisf + cp(17)*nis;           % low-pass NIS: rejects single-sample outliers
+if useM > 0 && nisf > gate
+  Pp(5,5) = Pp(5,5) + fade*qmn*Ts;   % adaptive fading: payload change detected -> reopen mass covariance
+end
+K = Pp(:,1:2)*Si;
+x = xp + K*nu;
+IKH = eye(7); IKH(:,1:2) = IKH(:,1:2) - K;
+P = IKH*Pp*IKH' + Rm*(K*K');          % Joseph form
+if useM == 0, x(5) = 0; end
+x(5) = min(max(x(5),0),mmax);
+if useD == 0, x(6:7) = 0; end
+qh = x(1:2); vh = x(3:4); mh = x(5); dh = x(6:7);
+end
+
+function xn = ftrans(x,tau,Ts,phi,Jr)
+th0 = [0.0027086104;0.00049777566;0.00071687739;0.015600143;0.0048791014;0.0018942511;0.0020336176];
+th = th0 + x(5)*phi;
+[M,Cqd,G,F] = dynth(x(1:2),x(3:4),th,9.81);
+M = M + Jr*eye(2);
+a = M \ (tau - Cqd - G - F) + x(6:7);
+xn = x;
+xn(1:2) = x(1:2) + Ts*x(3:4) + 0.5*Ts^2*a;
+xn(3:4) = x(3:4) + Ts*a;
+end
+
+function phi = payload_basis(pg)
+cI = (pg(1)^2 + pg(2)^2)/12; lp = pg(3); l1 = pg(4);
+phi = [cI+lp^2+l1^2; cI+lp^2; lp*l1; l1; lp; 0; 0];
+end

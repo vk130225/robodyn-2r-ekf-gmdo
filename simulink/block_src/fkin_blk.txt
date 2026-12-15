@@ -1,0 +1,6 @@
+function [x,eex_mm,manip] = fk(q,xref,l)
+% Forward kinematics + task-space error + Yoshikawa manipulability
+x = [l(1)*cos(q(1)) + l(2)*cos(q(1)+q(2)); l(1)*sin(q(1)) + l(2)*sin(q(1)+q(2))];
+eex_mm = 1000*norm(xref - x);
+manip = abs(l(1)*l(2)*sin(q(2)));
+end

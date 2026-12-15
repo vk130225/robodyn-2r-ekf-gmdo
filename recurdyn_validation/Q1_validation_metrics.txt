@@ -1,0 +1,7 @@
+Q1 Forward Dynamics Validation (2R + 200 g Payload, Gravity Only, tau = 0)
+  Pre-chaos window (0..2.0 s):
+    q1: max |err| = 0.132380 deg, RMSE = 0.041803 deg
+    q2: max |err| = 0.277567 deg, RMSE = 0.085149 deg
+  Full window (0..5.00 s, chaotic double-pendulum divergence after ~3.0 s):
+    q1: max |err| = 108.592789 deg, RMSE = 31.081767 deg
+    q2: max |err| = 243.771700 deg, RMSE = 72.323413 deg

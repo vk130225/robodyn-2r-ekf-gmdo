@@ -1,0 +1,10 @@
+
+function [M,Cqd,G,F] = dynth(q,qd,th,g)
+% Euler-Lagrange dynamics of the 2R arm in base-parameter form (unchanged from the original model)
+a1=th(1); a2=th(2); a3=th(3); a4=th(4); a5=th(5);
+c2=cos(q(2)); s2=sin(q(2)); c12=cos(q(1)+q(2));
+M = [a1+2*a3*c2, a2+a3*c2; a2+a3*c2, a2];
+Cqd = [-a3*s2*(2*qd(1)*qd(2)+qd(2)^2); a3*s2*qd(1)^2];
+G = [a4*g*cos(q(1))+a5*g*c12; a5*g*c12];
+F = [th(6)*qd(1); th(7)*qd(2)];
+end
